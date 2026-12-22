@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Viseur</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&display=swap">
+<style>
+:root{--o:#ff5a1f;--k:#14110f;--w:#fff;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a3f45;color:var(--w);font:600 17px/1.35 'Saira Condensed','Arial Narrow',system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#vue{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#77818a,#3a3f45 62%,#2a2d31)}
+#cam{width:100%;height:100%;object-fit:cover;display:block;will-change:transform}
+#gl,#lun,#rouge{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#rouge{background:radial-gradient(transparent 45%,#e0002bcc);opacity:0}
+#lun{display:none;background:radial-gradient(circle at 50% 50%,transparent 0 min(41vw,41vh),#000 min(41.6vw,41.6vh))}
+#lun:before,#lun:after{content:"";position:absolute;background:#000b}
+#lun:before{left:50%;top:0;bottom:0;width:1px}#lun:after{top:50%;left:0;right:0;height:1px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.jeu{display:none}.en-jeu .jeu{display:block}
+#mire{position:fixed;left:50%;top:50%;width:54px;height:54px;margin:-27px;pointer-events:none;color:#fff;filter:drop-shadow(0 0 2px #000)}
+#mire.vu{color:#ff2b2b}#mire.touche #x{opacity:1}#x{opacity:0;transition:opacity .12s}
+#boite{position:fixed;border:2px solid #ff2b2b;border-radius:6px;display:none!important;pointer-events:none}
+.voir #boite.ok{display:block!important}
+#haut{position:fixed;left:14px;right:14px;top:calc(12px + var(--t));pointer-events:none;text-shadow:0 1px 3px #000a}
+#haut .l{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#haut b{display:block;font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#haut .c{flex:1;max-width:220px;text-align:center}
+.jauge{height:12px;background:#0008;border-radius:6px;overflow:hidden;margin-top:4px}.jauge i{display:block;height:100%;width:100%;background:#fff;transition:width .15s}
+#info{margin-top:6px;font-size:14px;max-width:calc(100% - 118px)}
+#quit{position:fixed;top:calc(78px + var(--t));right:12px;background:#0007;border-radius:22px;padding:0 16px;height:44px}
+#msg{position:fixed;left:0;right:0;top:25%;text-align:center;font-size:44px;line-height:1;font-weight:800;pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 2px 8px #000}
+#fl{position:fixed;top:50%;font-size:52px;font-weight:800;color:var(--o);display:none;pointer-events:none;text-shadow:0 0 4px #000}
+#armes{position:fixed;left:14px;right:14px;bottom:calc(148px + var(--b));margin:auto;max-width:400px;display:none;gap:6px}.en-jeu #armes{display:flex}
+#armes button{flex:1;height:44px;border-radius:10px;background:#0008;font-size:16px;padding:0 4px}#armes .on{background:#fff;color:var(--k)}
+.rond{position:fixed;border-radius:50%;background:#0008;border:3px solid #fff;display:none;place-items:center;text-align:center;line-height:1}
+.en-jeu .rond{display:grid}
+#feu{right:20px;bottom:calc(22px + var(--b));width:112px;height:112px;background:var(--o);font-size:28px;font-weight:800}#feu.on{transform:scale(.93);background:#d63f08}
+#zoom{left:20px;bottom:calc(30px + var(--b));width:88px;height:88px;font-size:18px}#zoom b{display:block;font-size:28px}#zoom.on{background:#fff;color:var(--k)}
+#rech{left:0;right:0;margin:auto;bottom:calc(22px + var(--b));width:112px;height:104px;border:0;background:none;text-shadow:0 1px 3px #000}
+#rech b{display:block;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}#rech.vide b{color:#ff8a5e}
+#menu{position:fixed;inset:0;overflow:auto;background:var(--o);display:grid;align-content:center;justify-items:center;padding:calc(20px + var(--t)) 20px calc(20px + var(--b));touch-action:pan-y}
+.en-jeu #menu{display:none}
+#menu>div{width:100%;max-width:440px}
+#menu h1{font-size:88px;line-height:.85;margin:0 0 10px;font-weight:800;letter-spacing:-2px;color:var(--k)}
+#menu p{margin:0 0 18px;font-size:19px;color:var(--k)}
+#menu .m{display:block;width:100%;text-align:left;background:var(--k);border-radius:16px;padding:16px 18px;margin-bottom:12px;font-size:17px;touch-action:manipulation}
+#menu .m b{display:block;font-size:28px;line-height:1.1;font-weight:800}#menu .m:disabled{opacity:.55}
+#menu .s{font-size:16px;margin:6px 0 0}#bilan{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px;color:var(--k);font-size:19px}#bilan:empty{display:none}#bilan b{font-size:30px;font-weight:800}
+#err{color:#fff;font-weight:800}
+@media(max-height:480px){#armes{bottom:calc(18px + var(--b));left:270px;right:150px}#rech{right:auto;left:130px;margin:0}#msg{top:18%}#menu h1{font-size:54px}#quit{top:calc(62px + var(--t))}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.js"}}</script></head>
+<body>
+<div id="vue"><video id="cam" playsinline muted autoplay></video></div>
+<canvas id="gl"></canvas><div id="lun"></div><div id="rouge"></div>
+<div id="boite"></div>
+<div class="jeu">
+ <svg id="mire" viewBox="-27 -27 54 54" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M-22 0h12M10 0h12M0-22v12M0 10v12"/><circle r="1.5" fill="currentColor" stroke="none"/><path id="x" stroke="#fff" stroke-width="3" d="M-15-15l8 8M15-15l-8 8M-15 15l8-8M15 15l-8-8"/></svg>
+ <div id="haut"><div class="l"><div><span id="l1">Score</span><b id="score">0</b></div><div class="c"><span id="l2">Ta vie</span><div class="jauge"><i id="vie"></i></div></div><div style="text-align:right"><span id="l3">Vague</span><b id="vague">1</b></div></div><div id="info"></div></div>
+ <button id="quit">Terminer</button><div id="msg"></div><div id="fl"></div>
+</div>
+<div id="armes"></div>
+<button id="zoom" class="rond"><span>Lunette<b id="zt">x1</b></span></button>
+<button id="rech" class="rond"><span><b id="bal">12</b>Recharger</span></button>
+<button id="feu" class="rond">FEU</button>
+<div id="menu"><div>
+ <h1>Viseur</h1><p>Ton téléphone est l'arme, la caméra est le viseur.</p>
+ <div id="bilan"></div>
+ <button class="m" data-m="drones"><b>Drones, en solo</b>Des drones volent autour de toi. Tourne sur toi-même pour les abattre, et tire sur leurs boules avant qu'elles t'atteignent.</button>
+ <button class="m" data-m="cible"><b>Tir sur cible réelle</b>Vise une vraie personne, sans aucun marqueur. Seul, essaie avec quelqu'un filmé sur une télé.</button>
+ <p id="err"></p>
+ <p class="s">Joue dans un endroit dégagé et garde un œil sur le sol. L'image de la caméra est analysée sur ton téléphone et n'est envoyée nulle part.</p>
+</div></div>
+<script type="module" src="jeu.js"></script>
+</body></html>

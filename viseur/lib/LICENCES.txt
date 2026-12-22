@@ -1,0 +1,3 @@
+three.js, RoomEnvironment, RoundedBoxGeometry : three.js authors, licence MIT.
+vision_bundle.mjs et wasm/ : MediaPipe Tasks Vision, Google, licence Apache 2.0.
+personne.tflite : EfficientDet-Lite0 (TensorFlow / litert-community), licence Apache 2.0, métadonnées ajoutées.
